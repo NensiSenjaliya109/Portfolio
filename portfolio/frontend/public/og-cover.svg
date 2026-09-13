@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0F1320"/>
+  <g stroke="#2A3150" stroke-width="1">
+    <line x1="0" y1="150" x2="1200" y2="150"/>
+    <line x1="0" y1="480" x2="1200" y2="480"/>
+  </g>
+  <circle cx="120" cy="315" r="10" fill="#E8A33D"/>
+  <circle cx="340" cy="200" r="10" fill="#2DD4BF"/>
+  <circle cx="340" cy="430" r="10" fill="#2DD4BF"/>
+  <circle cx="560" cy="315" r="10" fill="#E8A33D"/>
+  <path d="M130 305 L330 205 M130 325 L330 425 M350 205 L550 305 M350 425 L550 325" stroke="#454C68" stroke-width="2"/>
+  <text x="640" y="290" font-family="Space Grotesk, sans-serif" font-size="52" font-weight="700" fill="#E7E9EE">Nensi Senjaliya</text>
+  <text x="640" y="345" font-family="Inter, sans-serif" font-size="28" fill="#9AA1B4">AI Engineer — GenAI, RAG &amp; Agentic Systems</text>
+</svg>

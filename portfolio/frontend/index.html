@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Primary SEO -->
+    <title>Nensi Senjaliya — AI Engineer | GenAI, RAG & Agentic Systems</title>
+    <meta
+      name="description"
+      content="Nensi Senjaliya is an AI Engineer specializing in Retrieval-Augmented Generation, agentic AI workflows, LLM fine-tuning, and production AI systems with LangChain, LangGraph, and FastAPI."
+    />
+    <meta
+      name="keywords"
+      content="Nensi Senjaliya, AI Engineer, Generative AI, RAG, Agentic AI, LangChain, LangGraph, FastAPI, LLM, Machine Learning, Data Analytics"
+    />
+    <meta name="author" content="Nensi Senjaliya" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://nensisenjaliya.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Nensi Senjaliya — AI Engineer | GenAI, RAG & Agentic Systems" />
+    <meta
+      property="og:description"
+      content="AI Engineer building RAG pipelines, multi-agent systems, and production LLM applications. Explore projects in retrieval, voice AI, and autonomous agents."
+    />
+    <meta property="og:url" content="https://nensisenjaliya.dev/" />
+    <meta property="og:image" content="/og-cover.svg" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nensi Senjaliya — AI Engineer" />
+    <meta
+      name="twitter:description"
+      content="AI Engineer specializing in RAG, agentic AI workflows, and production LLM systems."
+    />
+    <meta name="twitter:image" content="/og-cover.svg" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Theme init: applied before paint to avoid flash of wrong theme -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme = stored || (prefersDark ? "dark" : "light");
+          if (theme === "dark") document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
