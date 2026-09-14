@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     SMTP_HOST: str = "smtp.gmail.com"
     SMTP_PORT: int = 465
 
+    # --- Resend (HTTP email API — use on cloud hosts where SMTP ports are blocked) ---
+    RESEND_API_KEY: str = ""  # If set, emails are sent via Resend HTTP API instead of SMTP
+
     # --- Contact form ---
     CONTACT_RATE_LIMIT: str = "5/hour"
 

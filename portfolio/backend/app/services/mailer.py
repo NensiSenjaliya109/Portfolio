@@ -3,6 +3,8 @@ import ssl
 from email.message import EmailMessage
 from email.utils import formataddr
 
+import httpx
+
 from app.core.config import get_settings
 from app.utils.logger import logger
 
@@ -15,17 +17,75 @@ class MailerError(Exception):
 
 def send_email(*, subject: str, body: str, reply_to: str | None = None) -> None:
     """
-    Sends a plain-text email from the configured Gmail account to the owner's
-    inbox. Uses SMTP over SSL with a Gmail App Password — never the account
-    password itself. Credentials are read from environment variables only;
-    they are never logged or returned to any client.
+    Sends a plain-text email to the owner's inbox.
+
+    Strategy:
+      1. If RESEND_API_KEY is configured, use Resend's HTTP API (works on
+         cloud hosts like Render where outgoing SMTP ports are blocked).
+      2. Otherwise, fall back to Gmail SMTP with an App Password (ideal for
+         local development).
+
+    Credentials are read from environment variables only; they are never
+    logged or returned to any client.
     """
-    if not settings.GMAIL_USER or not settings.GMAIL_APP_PASSWORD:
+    if settings.RESEND_API_KEY:
+        _send_via_resend(subject=subject, body=body, reply_to=reply_to)
+    elif settings.GMAIL_USER and settings.GMAIL_APP_PASSWORD:
+        _send_via_smtp(subject=subject, body=body, reply_to=reply_to)
+    else:
         raise MailerError(
-            "Email is not configured. Set GMAIL_USER and GMAIL_APP_PASSWORD in backend/.env "
-            "(see backend/README.md for how to create a Gmail App Password)."
+            "Email is not configured. Set RESEND_API_KEY (for cloud) or "
+            "GMAIL_USER + GMAIL_APP_PASSWORD (for local) in backend/.env."
         )
 
+
+# ── Resend HTTP API ──────────────────────────────────────────────────────────
+
+def _send_via_resend(*, subject: str, body: str, reply_to: str | None = None) -> None:
+    """Send email via Resend's HTTP API (no SMTP ports needed)."""
+    destination = settings.owner_email
+    if not destination:
+        raise MailerError("No destination address configured. Set OWNER_EMAIL or GMAIL_USER in backend/.env.")
+
+    from_address = settings.GMAIL_USER if settings.GMAIL_USER else "portfolio@resend.dev"
+
+    payload = {
+        "from": f"Portfolio Site <{from_address}>",
+        "to": [destination],
+        "subject": subject,
+        "text": body,
+    }
+    if reply_to:
+        payload["reply_to"] = reply_to
+
+    try:
+        response = httpx.post(
+            "https://api.resend.com/emails",
+            headers={
+                "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+            timeout=10,
+        )
+        if response.status_code >= 400:
+            logger.error("Resend API error (%s): %s", response.status_code, response.text)
+            raise MailerError(f"Resend API rejected the request: {response.text}")
+        logger.info("Email sent via Resend API (status %s)", response.status_code)
+    except httpx.TimeoutException as exc:
+        logger.error("Resend API timeout: %s", exc)
+        raise MailerError("Email service timed out. Please try again.") from exc
+    except MailerError:
+        raise
+    except Exception as exc:
+        logger.error("Resend API unexpected error: %s", exc)
+        raise MailerError(f"Could not send the email right now ({type(exc).__name__}).") from exc
+
+
+# ── Gmail SMTP (local development) ───────────────────────────────────────────
+
+def _send_via_smtp(*, subject: str, body: str, reply_to: str | None = None) -> None:
+    """Send email via Gmail SMTP with an App Password (for local development)."""
     if not settings.owner_email:
         raise MailerError("No destination address configured. Set OWNER_EMAIL or GMAIL_USER in backend/.env.")
 
@@ -41,32 +101,15 @@ def send_email(*, subject: str, body: str, reply_to: str | None = None) -> None:
     context = ssl.create_default_context()
 
     try:
-        if settings.SMTP_PORT == 465:
-            with smtplib.SMTP_SSL(settings.SMTP_HOST, 465, context=context, timeout=15) as server:
-                server.login(settings.GMAIL_USER, app_password)
-                server.send_message(msg)
-        else:
-            with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
-                server.starttls(context=context)
-                server.login(settings.GMAIL_USER, app_password)
-                server.send_message(msg)
+        with smtplib.SMTP_SSL(settings.SMTP_HOST, 465, context=context, timeout=10) as server:
+            server.login(settings.GMAIL_USER, app_password)
+            server.send_message(msg)
+        logger.info("Email sent via Gmail SMTP (port 465)")
     except smtplib.SMTPAuthenticationError as exc:
         logger.error("Gmail authentication failed: %s", exc)
         raise MailerError(
             "Gmail rejected the credentials. Confirm GMAIL_USER/GMAIL_APP_PASSWORD are a valid App Password."
         ) from exc
-    except Exception as exc:  # noqa: BLE001 — fallback to port 587 with STARTTLS if port 465 blocked on cloud server
-        logger.warning("Primary SMTP port %s failed (%s), trying port 587 STARTTLS...", settings.SMTP_PORT, exc)
-        try:
-            with smtplib.SMTP(settings.SMTP_HOST, 587, timeout=15) as server:
-                server.starttls(context=context)
-                server.login(settings.GMAIL_USER, app_password)
-                server.send_message(msg)
-        except smtplib.SMTPAuthenticationError as auth_exc:
-            logger.error("Gmail authentication failed on port 587: %s", auth_exc)
-            raise MailerError(
-                "Gmail rejected the credentials. Confirm GMAIL_USER/GMAIL_APP_PASSWORD are a valid App Password."
-            ) from auth_exc
-        except Exception as retry_exc:
-            logger.error("Failed to send email on both ports: %s", retry_exc)
-            raise MailerError(f"Could not send the email right now ({type(retry_exc).__name__}: {retry_exc})") from retry_exc
+    except Exception as exc:
+        logger.error("SMTP failed: %s", exc)
+        raise MailerError("Could not send the email right now.") from exc
