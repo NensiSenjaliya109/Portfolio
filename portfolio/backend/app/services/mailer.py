@@ -47,7 +47,8 @@ def _send_via_resend(*, subject: str, body: str, reply_to: str | None = None) ->
     if not destination:
         raise MailerError("No destination address configured. Set OWNER_EMAIL or GMAIL_USER in backend/.env.")
 
-    from_address = settings.GMAIL_USER if settings.GMAIL_USER else "portfolio@resend.dev"
+    # Resend requires a verified domain for "from". Use their built-in sender.
+    from_address = "onboarding@resend.dev"
 
     payload = {
         "from": f"Portfolio Site <{from_address}>",
