@@ -8,7 +8,7 @@ A production-ready, full-stack portfolio site showcasing GenAI, RAG, and Agentic
 
 | Service / Resource | Live Link |
 | :--- | :--- |
-| 🚀 **Live Portfolio Website** | [https://portfolio-nensi3.vercel.app](https://portfolio-nensi3.vercel.app) |
+| 🚀 **Live Portfolio Website** | [https://nensi-senjaliya-portfolio.vercel.app](https://nensi-senjaliya-portfolio.vercel.app) |
 | ⚙️ **Live Backend API** | [https://portfolio-3pu8.onrender.com](https://portfolio-3pu8.onrender.com) |
 | 📖 **Interactive API Documentation** | [https://portfolio-3pu8.onrender.com/docs](https://portfolio-3pu8.onrender.com/docs) |
 | 🩺 **Backend Health Status** | [https://portfolio-3pu8.onrender.com/health](https://portfolio-3pu8.onrender.com/health) |
