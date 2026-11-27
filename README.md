@@ -21,9 +21,10 @@ A production-ready, full-stack portfolio site showcasing GenAI, RAG, and Agentic
 ## 🏗 Repository Structure
 
 ```
-portfolio/
-├── frontend/        # React 18 + Vite + Tailwind CSS + Framer Motion (Deployed on Vercel)
-└── backend/         # FastAPI (Python) + Pydantic + SlowAPI + SMTP Mailer (Deployed on Render)
+Portfolio/
+└── portfolio/
+    ├── frontend/        # React 18 + Vite + Tailwind CSS + Framer Motion (Deployed on Vercel)
+    └── backend/         # FastAPI (Python) + Pydantic + SlowAPI + SMTP Mailer (Deployed on Render)
 ```
 
 ---
@@ -43,7 +44,7 @@ portfolio/
 ### 1. Backend Setup (FastAPI)
 
 ```bash
-cd backend
+cd portfolio/backend
 python -m venv .venv
 .venv\Scripts\activate        # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -59,7 +60,7 @@ uvicorn app.main:app --reload --port 8000
 ### 2. Frontend Setup (React + Vite)
 
 ```bash
-cd frontend
+cd portfolio/frontend
 npm install
 
 cp .env.example .env
@@ -73,7 +74,7 @@ npm run dev
 
 ## 🔑 Environment Variables
 
-### Backend (`backend/.env`)
+### Backend (`portfolio/backend/.env`)
 
 | Variable | Default / Description |
 | :--- | :--- |
@@ -87,7 +88,7 @@ npm run dev
 | `VISIT_NOTIFICATIONS_ENABLED` | Master toggle for visit notification emails (`true`/`false`) |
 | `VISIT_NOTIFY_COOLDOWN_MINUTES` | Cooldown period between visit emails per visitor IP (`30`) |
 
-### Frontend (`frontend/.env`)
+### Frontend (`portfolio/frontend/.env`)
 
 | Variable | Default / Description |
 | :--- | :--- |
